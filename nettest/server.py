@@ -11,6 +11,7 @@ Everything is kept in memory and forgotten when the server stops.
 import asyncio
 import json
 import os
+import re
 import time
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
@@ -18,6 +19,10 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SSE_PING_SECONDS = 15  # keeps idle SSE streams alive through proxies and filters (uvicorn pings websockets itself)
+
+# screen.html puts id and kind into the page, and anyone on the internet can connect, so only accept safe values
+ID_PATTERN = re.compile(r"[a-z0-9]{1,8}")
+KINDS = {"iPad", "Windows", "other"}
 
 app = FastAPI()
 
@@ -29,6 +34,10 @@ last_tap = None
 
 
 def device(id, kind):
+    if not ID_PATTERN.fullmatch(id):
+        raise ValueError("bad device id")
+    if kind not in KINDS:
+        kind = "other"
     if id not in devices:
         devices[id] = {"kind": kind, "sse": False, "ws": False, "sseTaps": 0, "wsTaps": 0, "sseRtt": None, "wsRtt": None}
     return devices[id]
@@ -46,7 +55,7 @@ def record_tap(id, via, rtt):
     if not d:
         return
     d[via + "Taps"] += 1
-    if rtt is not None:
+    if isinstance(rtt, int):  # anything else could carry script into screen.html
         d[via + "Rtt"] = rtt
     last_tap = {"id": id, "via": via, "at": int(time.time() * 1000)}
 
@@ -69,9 +78,9 @@ async def stats():
 # SSE: the Controller listens here for echoes of its own taps.
 @app.get("/events")
 async def events(id: str, kind: str = "other"):
+    device(id, kind)["sse"] = True  # first, so a bad id is rejected before anything is stored
     queue = asyncio.Queue()
     sse_queues[id] = queue
-    device(id, kind)["sse"] = True
 
     async def stream():
         try:

@@ -2,13 +2,20 @@
 
 # Sets up the Hack Attack VM on Ubuntu 26.04
 # Run by infra.sh via az vm run-command (runs as root)
+# $1 is the VM's Azure name, e.g. hackattack123.westeurope.cloudapp.azure.com
 #
-# Stack: the network test (FastAPI, uvicorn on 127.0.0.1:8000), nginx in front.
-# The cert is requested by hand once DNS points here (infra.sh prints the command).
+# Stack: the network test (FastAPI, uvicorn on 127.0.0.1:8000), nginx in front, Let's Encrypt cert.
 
 set -x
 
-domain=game.example.com
+domain=$1
+
+# 1GB swap - the VM has only 0.5GB of memory, not enough for apt upgrade and snap on their own
+fallocate -l 1G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
 # daily unattended security upgrades
 cat <<EOT > /etc/apt/apt.conf.d/20auto-upgrades
@@ -18,9 +25,10 @@ APT::Periodic::AutocleanInterval "7";
 APT::Periodic::Unattended-Upgrade "1";
 EOT
 
-apt-get update -y
-DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
-DEBIAN_FRONTEND=noninteractive apt-get install -y nginx ufw git curl
+# a fresh VM runs its own apt jobs at first boot, so wait up to 5 minutes for the lock instead of failing
+apt-get -o DPkg::Lock::Timeout=300 update -y
+DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 upgrade -y
+DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y nginx ufw git curl
 
 # fail if nginx is older than the nginx2root fix (USN-9159-1) for 26.04
 nginx_version=$(dpkg-query -W -f='${Version}' nginx)
@@ -63,7 +71,7 @@ EOT
 systemctl daemon-reload
 systemctl enable --now hackattack-nettest
 
-# nginx - port 80 here, then certbot adds 443 and the redirect once DNS points here
+# nginx - port 80 here, then certbot adds 443 and the http->https redirect
 # websockets need the Upgrade and Connection headers passed through;
 # SSE needs buffering off; both need a long read timeout so idle connections stay open
 cat <<EOT > /etc/nginx/sites-available/default
@@ -74,7 +82,7 @@ map \$http_upgrade \$connection_upgrade {
 
 server {
     listen 80 default_server;
-    server_name ${domain} *.cloudapp.azure.com;
+    server_name ${domain};
 
     location / {
         proxy_pass http://127.0.0.1:8000;
@@ -97,3 +105,6 @@ ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 443/tcp
 ufw --force enable
+
+# HTTP-01 challenge on port 80 - the Azure name resolves as soon as the public IP exists
+certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email --redirect -d ${domain}

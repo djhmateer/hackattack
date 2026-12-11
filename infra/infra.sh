@@ -1,11 +1,9 @@
 #!/bin/bash
 
 # Builds a new Hack Attack VM on Azure running the network test (nettest/)
-# Does NOT touch DNS - point DNS at the new VM by hand, then get the cert (printed at the end)
+# Served over https on the VM's Azure name (hackattack<N>.westeurope.cloudapp.azure.com)
 
 # run from WSL in the infra folder: ./infra.sh
-
-domain=game.example.com
 
 # The VM clones main from GitHub, so only build when everything is committed and pushed
 if [ -n "$(git status --porcelain)" ]; then
@@ -35,85 +33,40 @@ dnsname=hackattack${int}
 
 region=westeurope
 vmname=${dnsname}vm
-vnet=vnet${int}
-subnet=subnet${int}
-publicIPName=publicIP${int}
-nsgname=nsg${int}
-nicName=nic${int}
+fqdn=${dnsname}.${region}.cloudapp.azure.com
 
 az group create \
    --name ${rg} \
    --location ${region}
 
-az network vnet create \
-    --resource-group ${rg} \
-    --name ${vnet} \
-    --subnet-name ${subnet}
-
-az network nsg create \
-    --resource-group ${rg} \
-    --name ${nsgname}
-
-az network nsg rule create \
-    --resource-group ${rg} \
-    --nsg-name ${nsgname} \
-    --name nsgGroupRuleSSH22 \
-    --protocol tcp \
-    --priority 998 \
-    --destination-port-range 22 \
-    --access allow
-
-az network nsg rule create \
-    --resource-group ${rg} \
-    --nsg-name ${nsgname} \
-    --name nsgGroupRuleWeb80 \
-    --protocol tcp \
-    --priority 1001 \
-    --destination-port-range 80 \
-    --access allow
-
-az network nsg rule create \
-    --resource-group ${rg} \
-    --nsg-name ${nsgname} \
-    --name nsgGroupRuleWeb443 \
-    --protocol tcp \
-    --priority 1002 \
-    --destination-port-range 443 \
-    --access allow
-
-# public IP (Standard sku is static) and associate with the given DNS name
-az network public-ip create \
-    --resource-group ${rg} \
-    --name ${publicIPName} \
-    --sku Standard \
-    --zone 1 \
-    --dns-name ${dnsname}
-
-az network nic create \
-    --resource-group ${rg} \
-    --name ${nicName} \
-    --vnet-name ${vnet} \
-    --subnet ${subnet} \
-    --public-ip-address ${publicIPName} \
-    --network-security-group ${nsgname}
-
+# az vm create makes the vnet, NSG (SSH open) and public IP itself
+# public IP must be Standard - Azure retired Basic (dynamic) IPs in 2025
 # admin username defaults to my local username (dave)
 az vm create \
     --resource-group ${rg} \
     --name ${vmname} \
     --location ${region} \
-    --nics ${nicName} \
     --image ${image} \
     --ssh-key-values @~/.ssh/id_rsa_azure.pub \
-    --size Standard_B1ms
-    # --size Standard_B1ms # £13 (2GB and 1CPU)
+    --size Standard_B1ls \
+    --storage-sku StandardSSD_LRS \
+    --public-ip-sku Standard \
+    --public-ip-address-dns-name ${dnsname}
+    # --size Standard_B1ls  # about £3 (0.5GB and 1CPU) - setup-server.sh adds swap so apt and snap fit
 
-# installs nginx, certbot, uv, clones the repo and starts the network test
+az vm open-port \
+    --resource-group ${rg} \
+    --name ${vmname} \
+    --port 80,443 \
+    --priority 1001
+
+# installs nginx, uv, clones the repo, starts the network test and gets the cert for ${fqdn}
 az vm run-command invoke \
     -g ${rg} \
     -n ${vmname} \
     --command-id RunShellScript \
-    --scripts @setup-server.sh
+    --scripts @setup-server.sh \
+    --parameters ${fqdn}
 
 # delete old builds in the background - only groups named exactly HackAttack<number>, never the one just built
 # nothing on the VM is kept, so this is safe
@@ -125,11 +78,17 @@ done
 
 set +x
 
-host=dave@${dnsname}.${region}.cloudapp.azure.com
+# run-command reports success even when the setup script fails, so check the site really answers over https
+echo ""
+if curl -sf https://${fqdn}/stats > /dev/null; then
+  echo "OK - https://${fqdn}/ is answering"
+else
+  echo "FAILED - https://${fqdn}/ is not answering, check the run-command output above"
+fi
+
 echo ""
 echo "Built ${rg}"
-echo "ssh -i ~/.ssh/id_rsa_azure -o StrictHostKeyChecking=no ${host}"
-echo "Check (plain http, before DNS): http://${dnsname}.${region}.cloudapp.azure.com/"
-echo "Then point ${domain} at ${dnsname}.${region}.cloudapp.azure.com (CNAME, DNS only)"
-echo "Then on the VM, once DNS has moved:"
-echo "  sudo certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email --redirect -d ${domain}"
+echo "ssh -i ~/.ssh/id_rsa_azure -o StrictHostKeyChecking=no dave@${fqdn}"
+echo "Big Screen: https://${fqdn}/"
+echo "Controller: https://${fqdn}/c"
+echo "Delete when done: az group delete --name ${rg} --yes --no-wait"
