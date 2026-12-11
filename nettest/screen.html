@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network test: Big Screen</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; background: #111; color: #eee; transition: background 0.3s; }
+  body.flash { background: #2a7; transition: none; }
+  h1 { font-size: 3rem; margin: 0 0 0.5rem; }
+  .join { font-size: 2rem; color: #fc4; }
+  .summary { font-size: 2rem; margin: 1rem 0; }
+  table { border-collapse: collapse; font-size: 1.5rem; }
+  th, td { padding: 0.3rem 1.2rem; text-align: left; }
+  .ok { color: #4d8; } .bad { color: #f66; }
+</style>
+</head>
+<body>
+<h1>Network test</h1>
+<p class="join">Controllers go to <b id="url"></b></p>
+<p class="summary" id="summary"></p>
+<table>
+  <thead><tr><th>Device</th><th>Kind</th><th>SSE</th><th>SSE taps</th><th>SSE ms</th><th>WS</th><th>WS taps</th><th>WS ms</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="last"></p>
+
+<script>
+  document.getElementById('url').textContent = location.origin + '/c';
+  const tick = (ok) => ok ? '<span class="ok">✔</span>' : '<span class="bad">✘</span>';
+  let lastTapAt = null;
+
+  // Plain polling, so the Big Screen works even if SSE and websockets are both blocked.
+  async function refresh() {
+    try {
+      const { devices, lastTap } = await (await fetch('/stats')).json();
+      const list = Object.entries(devices);
+      document.getElementById('summary').textContent =
+        `${list.length} devices · SSE ${list.filter(([, d]) => d.sse).length} · websocket ${list.filter(([, d]) => d.ws).length}`;
+      document.getElementById('rows').innerHTML = list.map(([id, d]) =>
+        `<tr><td>${id}</td><td>${d.kind}</td><td>${tick(d.sse)}</td><td>${d.sseTaps}</td><td>${d.sseRtt ?? ''}</td>` +
+        `<td>${tick(d.ws)}</td><td>${d.wsTaps}</td><td>${d.wsRtt ?? ''}</td></tr>`).join('');
+
+      if (lastTap && lastTap.at !== lastTapAt) {
+        lastTapAt = lastTap.at;
+        document.getElementById('last').textContent = `Last tap: ${lastTap.id} via ${lastTap.via}`;
+        document.body.classList.add('flash');
+        setTimeout(() => document.body.classList.remove('flash'), 150);
+      }
+    } catch {
+      document.getElementById('summary').textContent = 'Cannot reach the server';
+    }
+  }
+  setInterval(refresh, 500);
+  refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[project]
+name = "hackattack-nettest"
+version = "0.1.0"
+description = "Throwaway network test for Boss Missions: SSE and websockets on the school wifi"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.162.4",
+    "uvicorn[standard]>=0.54.0",
+]

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network test: Controller</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; text-align: center; background: #111; color: #eee; }
+  button { width: 80vmin; height: 50vmin; font-size: 12vmin; border: 0; border-radius: 2rem; background: #2a7; color: #fff; touch-action: manipulation; }
+  button:active { background: #3c9; }
+  .row { font-size: 1.3rem; margin: 0.6rem 0; }
+  .ok { color: #4d8; } .bad { color: #f66; }
+</style>
+</head>
+<body>
+<p class="row">Device <b id="id"></b> (<span id="kind"></span>)</p>
+<button id="tap">TAP</button>
+<p class="row">SSE: <span id="sse" class="bad">connecting…</span></p>
+<p class="row">Websocket: <span id="ws" class="bad">connecting…</span></p>
+
+<script>
+  const id = Math.random().toString(36).slice(2, 6);
+  const ua = navigator.userAgent;
+  // iPadOS Safari says "Macintosh", so spot it by its touch screen.
+  const kind = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /Windows/.test(ua) ? 'Windows' : 'other';
+  document.getElementById('id').textContent = id;
+  document.getElementById('kind').textContent = kind;
+
+  function show(which, text, ok) {
+    const el = document.getElementById(which);
+    el.textContent = text;
+    el.className = ok ? 'ok' : 'bad';
+  }
+
+  // --- SSE: listen on /events, send taps as POSTs ---
+  let sseOk = false;
+  let sseRtt = null;
+  const events = new EventSource(`/events?id=${id}&kind=${kind}`);
+  events.onopen = () => { sseOk = true; show('sse', 'connected', true); };
+  events.onerror = () => { sseOk = false; show('sse', 'not connected (retrying)', false); };
+  events.onmessage = (e) => {
+    sseRtt = Date.now() - JSON.parse(e.data).sent;
+    show('sse', `connected, round trip ${sseRtt} ms`, true);
+  };
+
+  // --- Websocket ---
+  let ws = null;
+  let wsRtt = null;
+  function connectWs() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'hello', id, kind }));
+      show('ws', 'connected', true);
+    };
+    ws.onmessage = (e) => {
+      wsRtt = Date.now() - JSON.parse(e.data).sent;
+      show('ws', `connected, round trip ${wsRtt} ms`, true);
+    };
+    ws.onclose = () => {
+      show('ws', 'not connected (retrying)', false);
+      setTimeout(connectWs, 2000);
+    };
+  }
+  connectWs();
+
+  // One tap goes out over both, so the two can be compared side by side.
+  document.getElementById('tap').onclick = () => {
+    const sent = Date.now();
+    if (sseOk) fetch('/tap', { method: 'POST', body: JSON.stringify({ id, sent, rtt: sseRtt }) });
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'tap', sent, rtt: wsRtt }));
+  };
+</script>
+</body>
+</html>
