@@ -1,77 +1,92 @@
 # Hack Attack
 
-Planning for the Hack Attack year of the Coding Club.
+Words we use for the Hack Attack year of Coding Club.
 
-## Language
+## The club
 
-**Coding Club**:
-The ongoing club for 8–11 year olds that runs year after year, each year under a different **Theme**.
-_Avoid_: Hack Attack (when the club itself is meant)
+**Coding Club**: The lunchtime club for 8–11 year olds, running year after year with a new theme each year.
+_Example_: "Coding Club is on Wednesday lunchtime."
+_Avoid_: Hack Attack (that's this year's theme, not the club)
 
-**Theme**:
-The idea that ties together one year of **Coding Club**.
-_Avoid_: Topic, course
+**Hack Attack**: This year's theme: the children are White Hat hackers taking on Missions against Rattlesnake Rex.
+_Example_: "This year Coding Club is Hack Attack."
 
-**Hack Attack**:
-The **Theme** for next year's **Coding Club**: security-flavoured, with the children as hackers taking on **Missions**.
-_Avoid_: The club, the site
+**Leader**: An adult who runs Sessions. Any Leader can run any Session, alone if need be.
+_Example_: Only one Leader can come this week; they run the whole Session.
+_Avoid_: Teacher
 
-**Session**:
-One weekly lunchtime meeting of **Coding Club**, about 45 minutes.
-_Avoid_: Lesson, class
+**Session**: One weekly lunchtime meeting. Children arrive in dribs and drabs after lunch, go straight to the Mission board, and the Session ends with a Debrief.
+_Example_: The first pair arrives at 12:35 and picks a card; by 12:50 the room is full; Debrief at 1:00.
 
-**Leader**:
-An adult who runs **Sessions**. There are three.
-_Avoid_: Teacher, volunteer
+**Debrief**: The last few minutes, the one time everyone is in the room: cheer whoever went up a Rank, then Rex's trick of the week.
+_Example_: "Agent Falcon is now a Deputy!" A sticker goes on the Wall chart. Then: "Rex sent a message pretending to be your friend. How could you tell?"
 
-**Mission**:
-A security-themed challenge the children complete, framed as hacking or defending. Online safety Missions are part of the same fun, not a separate kind.
-_Avoid_: Task, activity, lesson
+**Rex's trick of the week**: A 30-second online safety moment at the Debrief: one Black Hat trick, and how a White Hat spots it.
+_Example_: "Rex says: click this link for free Robux." The room shouts what's wrong with it.
 
-**Chapter**:
-One term of the **Hack Attack** year, with its own focus: Codes & Ciphers, Defend Yourself, then Build. Each is owned by one **Leader**.
-_Avoid_: Unit, module
+## Missions
 
-**Rank**:
-A child's standing, earned by completing **Missions** and shown on the wall chart: Recruit, Deputy, Sheriff, Marshal. There is no leaderboard.
+**Mission**: A challenge a child completes, framed as hacking or defending against a Black Hat.
+_Example_: Decode Rex's message hidden in a Caesar cipher.
+_Avoid_: Task, lesson
+
+**Mission card**: The printed card for one Mission: a story hook, a few steps, and the proof to show a Leader.
+_Example_: "Rex left a note: KHOOR. Shift each letter back 3. Show a Leader the word."
+
+**Basic Training**: Missions about driving a computer, open all year.
+_Example_: "Get into Scratch and show a Leader the cat moving."
+
+**Mission board**: Where the Mission cards are laid out in three tiers: easy, medium, hard. Children pick any card.
+_Example_: Pixel and Comet pick a medium card from the Codes & Ciphers board.
+
+**Term**: One school term of the year, with its own theme, ending in a Boss Mission. Spring term is Codes & Ciphers; summer term is Build.
+_Example_: In the summer term, children make White Hat gadgets, such as a cipher wheel in Scratch.
+_Avoid_: Chapter
+
+## Progress
+
+**Codename**: The name a child plays under, picked from a fixed list. Real names never appear in the game.
+_Example_: Agent Falcon.
+_Avoid_: Username
+
+**Leaders' Log**: The Leaders' paper list of every child and the Missions they've done. The only place real names appear.
+_Example_: A Leader ticks "Cipher 2" against both children in a pair.
+_Avoid_: Log, register
+
+**Rank**: A child's standing: Recruit, Deputy (3 Missions), Sheriff (8), Marshal (15, including a hard Mission from each Term). No leaderboard.
+_Example_: Comet has done 8 Missions, so Comet is a Sheriff.
 _Avoid_: Level, score
+
+**Wall chart**: The chart on the wall showing each Codename and their Rank.
+_Example_: Falcon's row gets a Deputy sticker at the Debrief.
+_Avoid_: Leaderboard
 
 ## Boss Missions
 
-**Boss Mission**:
-A **Mission** the whole room plays together on the **Big Screen** against a **Black Hat**, winning or losing as one. There are four: **Recruitment** and one at the end of each **Chapter**.
-_Avoid_: Multiplayer game, finale
+**Boss Mission**: A Mission the whole room plays together on the Big Screen against Rattlesnake Rex, winning or losing as one. There are three: Recruitment and one at the end of each Term.
+_Example_: End of spring term: the room cracks Rex's master code before the timer runs out.
 
-**Recruitment**:
-The first **Boss Mission**, in Session 1, where children join with their **Codenames** and sign the **Hacker's Code**.
+**Recruitment**: The first Boss Mission, in Session 1, where children pick Codenames and sign the Hacker's Code.
+_Example_: Each child gets letters of a secret code and the room works out the order together.
 
-**Big Screen**:
-The room's shared touch screen, showing the **Boss Mission** to everyone.
-_Avoid_: Projector, host screen
+**Big Screen**: The room's shared touch screen that shows a Boss Mission.
+_Example_: Rex's face and a countdown appear on the Big Screen.
 
-**Controller**:
-A child's laptop or iPad while it is joined to a **Boss Mission**.
-_Avoid_: Client, player device
+**Controller**: A child's laptop or iPad while it's joined to a Boss Mission.
+_Example_: Pixel's iPad shows the letters Pixel holds.
 
-**Codename**:
-The name a child plays under, picked from a fixed list. Real names are never used.
-_Avoid_: Username, nickname
+## The story
 
-## The hats
+The hats come from Western films: the hero wore a white hat and the outlaw a black one. A Grey Hat breaks in without permission but means well; it's still against the law.
 
-Borrowed from Western films, where the hero wore a white hat and the outlaw a black one.
+**White Hat**: A hacker who only hacks with permission, protects people, and tells a trusted adult. Every child is a White Hat.
+_Example_: Falcon spots a fake prize message and tells a Leader.
 
-**White Hat**:
-An ethical hacker: hacks only with permission, protects people, and tells a trusted adult. The children are **White Hats**.
-_Avoid_: Good hacker
+**Black Hat**: Anyone online who means harm: scammers, phishers, people pretending to be someone else. Spot them by what they do, not how they look.
+_Example_: A message saying "You've won a free iPad, just type your password."
 
-**Black Hat**:
-A malicious hacker or anyone online who means harm: scammers, phishers, groomers. A **Black Hat** often pretends to be a **White Hat**, so they are recognised by behaviour, not appearance.
-_Avoid_: Bad guy, baddie
+**Rattlesnake Rex**: The Black Hat outlaw behind every plot this year, on a Wanted poster on the wall.
+_Example_: "WANTED: Rattlesnake Rex, for scrambling the town's secrets."
 
-**Grey Hat**:
-Someone who breaks in without permission but means well. It is still against the law.
-
-**Hacker's Code**:
-The pledge every child signs to act as a **White Hat**.
-_Avoid_: Rules, contract
+**Hacker's Code**: The pledge every child signs to act as a White Hat.
+_Example_: "I only hack with permission." is the first of its five lines.

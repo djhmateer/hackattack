@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- The Rattlesnake Rex Wanted poster. A3; prints on A4 with "Fit to page". Turn on "Background graphics" for the paper colour. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wanted: Rattlesnake Rex</title>
+<style>
+  @page { size: A3; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; }
+  .sheet { width: 297mm; height: 420mm; margin: 8mm auto; background: #f3e3c3; padding: 14mm;
+           font-family: Rockwell, "Courier New", Georgia, serif; color: #2b1d0e;
+           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .frame { height: 100%; border: 3mm solid #2b1d0e; outline: 1mm solid #2b1d0e; outline-offset: -6mm;
+           padding: 16mm 20mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .wanted { font-size: 120pt; font-weight: bold; letter-spacing: 6mm; line-height: 1; margin-top: 4mm; }
+  .sub { font-size: 20pt; letter-spacing: 3mm; margin: 4mm 0 6mm; }
+  svg { width: 120mm; height: auto; border: 1.5mm solid #2b1d0e; background: #e8d3a8; }
+  .name { font-size: 60pt; font-weight: bold; margin: 8mm 0 2mm; letter-spacing: 1mm; }
+  .face { font-family: "Comic Sans MS", "Chalkboard SE", Arial, sans-serif; font-size: 17pt; font-style: italic; margin-bottom: 8mm; }
+  .for { font-size: 22pt; font-weight: bold; letter-spacing: 2mm; }
+  ul { list-style: none; padding: 0; margin: 3mm 0 0; font-family: "Comic Sans MS", "Chalkboard SE", Arial, sans-serif; font-size: 20pt; line-height: 1.5; }
+  li::before { content: "★ "; }
+  .spacer { flex: 1; }
+  .reward { font-size: 40pt; font-weight: bold; letter-spacing: 2mm; border-top: 1mm solid #2b1d0e; border-bottom: 1mm solid #2b1d0e; padding: 3mm 10mm; }
+  .reward small { display: block; font-size: 20pt; letter-spacing: 0; font-weight: normal; }
+  .report { font-family: "Comic Sans MS", "Chalkboard SE", Arial, sans-serif; font-size: 20pt; margin-top: 6mm; }
+  .by { font-size: 13pt; letter-spacing: 2mm; margin-top: 6mm; }
+  @media print { body { background: none; } .sheet { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="sheet"><div class="frame">
+  <div class="wanted">WANTED</div>
+  <div class="sub">FOR CRIMES AGAINST THE INTERNET</div>
+
+  <svg viewBox="0 0 200 200" role="img" aria-label="A shadowy figure in a black hat with a question mark for a face">
+    <path d="M25 200 Q25 140 100 136 Q175 140 175 200 Z" fill="#2b1d0e"/>
+    <ellipse cx="100" cy="100" rx="38" ry="44" fill="#2b1d0e"/>
+    <path d="M62 66 Q60 22 84 26 Q100 34 116 26 Q140 22 138 66 Z" fill="#111"/>
+    <ellipse cx="100" cy="66" rx="72" ry="12" fill="#111"/>
+    <text x="100" y="126" text-anchor="middle" font-size="64" font-weight="bold" fill="#f3e3c3" font-family="Georgia, serif">?</text>
+  </svg>
+
+  <div class="name">RATTLESNAKE REX</div>
+  <div class="face">Nobody has seen his face. Spot him by what he does, not how he looks.</div>
+
+  <div class="for">WANTED FOR</div>
+  <ul>
+    <li>Scrambling the town's secret messages</li>
+    <li>Guessing people's passwords</li>
+    <li>Sending fake "You've won a prize!" messages</li>
+    <li>Pretending to be your friend online</li>
+  </ul>
+
+  <div class="spacer"></div>
+  <div class="reward">REWARD<small>Jellies for the whole posse when he's beaten</small></div>
+  <div class="report">Seen something odd? Tell a Leader or a trusted adult.</div>
+  <div class="by">BY ORDER OF THE HACK ATTACK WHITE HATS</div>
+</div></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- One A4 sheet for each child to sign. Keep the five lines the same as docs/hackers-code.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Hacker's Code</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; font-family: "Comic Sans MS", "Chalkboard SE", Arial, sans-serif; }
+  .sheet { width: 210mm; height: 297mm; margin: 8mm auto; background: white; padding: 14mm; }
+  .frame { height: 100%; border: 2.5mm double #222; border-radius: 6mm; padding: 14mm 16mm;
+           display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .club { font-size: 13pt; letter-spacing: 4px; font-weight: bold; }
+  h1 { font-family: Rockwell, "Courier New", serif; font-size: 44pt; margin: 6mm 0 2mm; letter-spacing: 1px; }
+  .hat { font-size: 40pt; margin: 2mm 0; }
+  .whitehat { font-size: 24pt; font-weight: bold; margin: 4mm 0 8mm; }
+  ol { text-align: left; font-size: 19pt; line-height: 1.35; margin: 0; padding-left: 12mm; }
+  li { margin-bottom: 6mm; padding-left: 2mm; }
+  .spacer { flex: 1; }
+  .sign { width: 100%; display: flex; justify-content: space-between; gap: 10mm; font-size: 16pt; text-align: left; }
+  .line { flex: 1; border-bottom: 0.6mm solid #222; height: 14mm; }
+  .sign div { display: flex; align-items: flex-end; gap: 3mm; }
+  .sign .agent { flex: 2; } .sign .date { flex: 1; }
+  .note { font-size: 10pt; color: #555; margin-top: 6mm; }
+  @media print { body { background: none; } .sheet { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="sheet"><div class="frame">
+  <div class="club">HACK ATTACK</div>
+  <h1>The Hacker's Code</h1>
+  <div class="hat">🤠</div>
+  <div class="whitehat">I am a White Hat.</div>
+  <ol>
+    <li>I only hack with permission.</li>
+    <li>I keep my passwords secret.</li>
+    <li>I never share my real name, school or home online.</li>
+    <li>If something online feels wrong, I stop and tell a trusted adult.</li>
+    <li>I use my skills to protect people, never to hurt them.</li>
+  </ol>
+  <div class="spacer"></div>
+  <div class="sign">
+    <div class="agent">Signed: Agent <span class="line"></span></div>
+    <div class="date">Date <span class="line"></span></div>
+  </div>
+  <div class="note">Sign with your Codename, never your real name.</div>
+</div></div>
+</body>
+</html>
