@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE: Hack Attack year structure</title>
+<style>
+  :root { --accent: #b5542c; --ink: #222; --muted: #777; --line: #e4e0da; --bad: #c0392b; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; color: var(--ink); background: #faf8f5; margin: 0; padding: 2rem; line-height: 1.45; }
+  main { max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0 0 0.3rem; font-size: 1.7rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 3px; vertical-align: middle; }
+  .intro { color: #444; max-width: 80ch; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem 1.4rem; margin: 1.2rem 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid2 section { margin: 0; }
+  .note { border-left: 4px solid var(--accent); padding: 0.5rem 0.9rem; background: #fdf3ee; }
+  .note.refused { border-color: var(--bad); background: #fbeeee; }
+  .note b { display: block; }
+  .note ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+  table { border-collapse: collapse; }
+  td, th { text-align: left; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .year { overflow-x: auto; }
+  .year table { font-size: 0.8rem; }
+  .year th, .year td { text-align: center; padding: 0.2rem 0; min-width: 1.7rem; border-bottom: 0; }
+  .year th.ch { border-bottom: 2px solid var(--ink); font-weight: 600; }
+  .year th.ch + th.ch, .year .chstart { border-left: 2px solid #fff; }
+  .year td.who { text-align: left; padding-right: 0.6rem; white-space: nowrap; min-width: 8rem; }
+  .year th.kind-boss, .year th.kind-recruitment { color: var(--accent); }
+  .year th.next { outline: 2px solid var(--accent); }
+  .cell { border-radius: 3px; font-weight: 600; }
+  .r0 { background: #f3e6df; } .r1 { background: #e6bfa9; } .r2 { background: #d28c66; color: #fff; } .r3 { background: var(--accent); color: #fff; }
+  .away { color: var(--muted); } .left { color: #ccc; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.7rem; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.8rem; }
+  .card.new { border-color: var(--accent); }
+  .card.gone { opacity: 0.45; }
+  .card .name { font-weight: 600; }
+  .card .rank { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+  button { font: inherit; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 5px; padding: 0.35rem 0.8rem; cursor: pointer; margin: 0.2rem 0.3rem 0.2rem 0; }
+  button:hover { background: #fdf3ee; }
+  button.small { font-size: 0.8rem; padding: 0.1rem 0.5rem; }
+  button.on { background: var(--accent); color: #fff; }
+  button:disabled { border-color: var(--line); color: #bbb; background: #fff; cursor: default; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; border-bottom: 1px solid var(--line); margin-bottom: 0.9rem; }
+  .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); margin: 0; }
+  .tabs button.active { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+  ol.steps { padding-left: 1.3rem; }
+  ol.steps li { margin: 0.3rem 0; }
+  ol.steps li.done button { opacity: 0.5; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Hack Attack: the year <span class="tag">PROTOTYPE, throwaway</span></h1>
+<p class="intro">
+  <b>The question:</b> the club starts in January and runs to July: two terms, three Chapters, a weekly Session, four Boss Missions, and four Ranks
+  (Recruit, Deputy, Sheriff, Marshal) earned through Missions, with no leaderboard. <b>Does that structure carry every child
+  through the whole year?</b> A fast child shouldn't finish by February and have nothing left to aim for. A slow child, one off ill for weeks,
+  or one who joins in January shouldn't be stuck as a Recruit all year.
+  <br><br>
+  <b>Two rules for Ranks to compare</b> (pick one before the year starts):
+  <i>Count Missions</i>: a child moves up as soon as their Mission total passes the line.
+  <i>Step up at Boss Missions</i>: Ranks only change at the three Chapter-end Boss Missions, one step at a time, if the
+  child has enough Missions. Three steps take a child from Recruit to Marshal.
+  <br><br>
+  <b>Assumed numbers (not decided yet):</b> 10 Sessions in Spring (Jan–Mar) and 10 in Summer (Apr–Jul), after taking out
+  the first and last weeks of each term. Chapters of 7, 7 and 6 Sessions, so Defend Yourself runs over the Easter break.
+  Recruitment is Session 1, and each Chapter ends with its Boss Mission. Slow, steady and fast children do 1, 2 or 3 Missions a Session.
+  Rank lines: Deputy 5, Sheriff 15, Marshal 28 Missions in total. Every Boss Mission is assumed to be won.
+</p>
+
+<div id="note" class="note"></div>
+
+<section class="year">
+  <h2>The year, Session by Session</h2>
+  <p id="where" style="margin-top:0"></p>
+  <div id="yearGrid"></div>
+  <p class="muted" style="margin-bottom:0">R = Recruitment, B = Boss Mission. Cells show each child's Rank after that Session (R, D, S, M); – means away, ✕ means left the club.</p>
+</section>
+
+<section>
+  <h2>Children</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<div class="grid2">
+  <section>
+    <h2>Free play</h2>
+    <div>
+      <button data-act='{"type":"run","until":"next"}'>Run the next Session</button>
+      <button data-act='{"type":"run","until":"chapter"}'>Run to the end of this Chapter</button>
+      <button data-act='{"type":"run","until":"year"}'>Run to the end of the year</button>
+    </div>
+    <div>
+      <button data-act='{"type":"addChild"}'>A new child joins</button>
+      <button data-act='{"type":"reset"}'>Start over</button>
+    </div>
+    <div>
+      <span class="muted">Rank rule:</span>
+      <button id="ruleCount" data-act='{"type":"setRule","rule":"count"}'>Count Missions</button>
+      <button id="ruleGates" data-act='{"type":"setRule","rule":"gates"}'>Step up at Boss Missions</button>
+    </div>
+    <p class="muted">Each child's card sets how fast they work, keeps them away for the next Session, or takes them out of the club.</p>
+  </section>
+  <section>
+    <h2>The plan</h2>
+    <table id="planTable"></table>
+  </section>
+</div>
+
+<section>
+  <h2>Walkthroughs</h2>
+  <div class="tabs" id="tabs"></div>
+  <p id="scenarioText"></p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// The logic: a pure module. No DOM in here.
+// reduce(state, action) returns a new state; state.note and state.events say what happened.
+// ---------------------------------------------------------------------------
+const Year = (() => {
+  const TERMS = [
+    { name: 'Spring term (Jan–Mar)', sessions: 10 },
+    { name: 'Summer term (Apr–Jul)', sessions: 10 },
+  ];
+  const CHAPTERS = [
+    { name: 'Codes & Ciphers', sessions: 7 },
+    { name: 'Defend Yourself', sessions: 7 },
+    { name: 'Build', sessions: 6 },
+  ];
+  const RANKS = ['Recruit', 'Deputy', 'Sheriff', 'Marshal'];
+  const LINES = { Deputy: 5, Sheriff: 15, Marshal: 28 };
+  const PACES = { slow: 1, steady: 2, fast: 3 };
+  const SPARE_CODENAMES = ['Spur', 'Lasso', 'Ranger', 'Cactus', 'Mustang', 'Coyote', 'Raven', 'Bolt', 'Ember', 'Frost'];
+
+  // Session 1 is Recruitment; the last Session of each Chapter is its Boss Mission.
+  const PLAN = [];
+  CHAPTERS.forEach((ch, c) => {
+    for (let i = 0; i < ch.sessions; i++) {
+      const kind = c === 0 && i === 0 ? 'recruitment' : i === ch.sessions - 1 ? 'boss' : 'mission';
+      const n = PLAN.length + 1;
+      PLAN.push({ number: n, chapter: c, kind, term: n <= TERMS[0].sessions ? 0 : 1,
+        name: kind === 'recruitment' ? 'Recruitment (Boss Mission)' : kind === 'boss' ? `${ch.name} Boss Mission` : `${ch.name} Missions` });
+    }
+  });
+
+  function newChild(codename, pace, sessionsSoFar) {
+    return { codename, pace, away: false, left: false, signed: false, missions: 0, attended: 0, bosses: 0, rank: null,
+      history: Array.from({ length: sessionsSoFar }, () => ({ rank: null, mark: 'notyet' })) };
+  }
+
+  function initialState() {
+    return {
+      rule: 'count', session: 0, refused: false, lastChanged: [], events: [],
+      note: 'A new year. Four children are signed up for Session 1. Nobody has a Rank until they sign the Hacker’s Code.',
+      children: [newChild('Falcon', 'steady', 0), newChild('Pixel', 'fast', 0), newChild('Comet', 'slow', 0), newChild('Badger', 'steady', 0)],
+    };
+  }
+
+  const rankFromCount = (m) => ['Deputy', 'Sheriff', 'Marshal'].reduce((r, k) => (m >= LINES[k] ? k : r), 'Recruit');
+  const nextRank = (r) => RANKS[RANKS.indexOf(r) + 1];
+  const refuse = (s, why) => ({ ...s, note: why, events: [], refused: true, lastChanged: [] });
+
+  // Runs one Session on a state that is already a copy. Returns what happened, as sentences.
+  function runOne(s) {
+    const sess = PLAN[s.session];
+    const events = [];
+    const status = {};
+    let signedToday = 0;
+
+    for (const c of s.children) {
+      if (c.left) { status[c.codename] = 'left'; continue; }
+      if (c.away) { c.away = false; status[c.codename] = 'away'; continue; }
+      status[c.codename] = 'present';
+      c.attended++;
+      if (!c.signed) {
+        c.signed = true;
+        c.rank = 'Recruit';
+        if (sess.kind === 'recruitment') signedToday++;
+        else events.push(`${c.codename} missed Recruitment, so they signed the Hacker’s Code with a Leader and became a Recruit.`);
+      }
+      if (sess.kind === 'mission') {
+        c.missions += PACES[c.pace];
+        if (s.rule === 'count') {
+          const r = rankFromCount(c.missions);
+          if (r !== c.rank) { c.rank = r; events.push(`${c.codename} reached ${r} (${c.missions} Missions).`); s.lastChanged.push(c.codename); }
+        }
+      }
+      if (sess.kind === 'boss' || sess.kind === 'recruitment') c.bosses++;
+    }
+    if (signedToday) events.push(`${signedToday} children signed the Hacker’s Code and became Recruits.`);
+
+    const awayNames = s.children.filter((c) => status[c.codename] === 'away').map((c) => c.codename);
+    if (sess.kind === 'boss' && s.rule === 'gates') {
+      for (const c of s.children) {
+        if (c.left || !c.signed) continue;
+        const nr = nextRank(c.rank);
+        if (!nr) continue;
+        if (c.missions >= LINES[nr]) {
+          c.rank = nr;
+          s.lastChanged.push(c.codename);
+          events.push(`${c.codename} stepped up to ${nr}` + (status[c.codename] === 'away' ? ', even though they were away from the Boss Mission.' : '.'));
+        } else {
+          events.push(`${c.codename} stays ${c.rank}: ${nr} needs ${LINES[nr]} Missions and they have ${c.missions}.`);
+        }
+      }
+    }
+    if (awayNames.length) events.push(`Away: ${awayNames.join(', ')}.`);
+
+    for (const c of s.children) {
+      const mark = status[c.codename] === 'present' ? null : status[c.codename];
+      c.history.push({ rank: c.signed ? c.rank : null, mark });
+    }
+    s.session++;
+    return events.map((e) => `Session ${sess.number}: ${e}`);
+  }
+
+  function reduce(state, action) {
+    const s = structuredClone(state);
+    s.refused = false;
+    s.lastChanged = [];
+    s.events = [];
+    const child = action.codename && s.children.find((c) => c.codename === action.codename);
+
+    switch (action.type) {
+      case 'reset':
+        return initialState();
+
+      case 'setRule':
+        if (s.session > 0) return refuse(state, 'The Rank rule can only be picked before the year starts. Changing it mid-year would change children’s Ranks on the wall chart.');
+        s.rule = action.rule;
+        s.note = action.rule === 'count' ? 'Rule: children move up as soon as their Mission total passes the line.'
+          : 'Rule: Ranks only change at the Chapter-end Boss Missions, one step at a time.';
+        return s;
+
+      case 'setPace':
+        if (!child) return refuse(state, `There is no ${action.codename} here.`);
+        child.pace = action.pace;
+        s.note = `${child.codename} now does ${PACES[action.pace]} Mission${PACES[action.pace] > 1 ? 's' : ''} a Session.`;
+        return s;
+
+      case 'toggleAway':
+        if (!child || child.left) return refuse(state, `${action.codename} isn’t in the club.`);
+        child.away = !child.away;
+        s.note = child.away ? `${child.codename} will be away for the next Session.` : `${child.codename} will be there for the next Session.`;
+        return s;
+
+      case 'leave':
+        if (!child) return refuse(state, `There is no ${action.codename} here.`);
+        if (child.left) return refuse(state, `${child.codename} has already left the club.`);
+        child.left = true;
+        s.note = `${child.codename} left the club. Their Rank stays on the wall chart as it was.`;
+        return s;
+
+      case 'addChild': {
+        if (s.session >= PLAN.length) return refuse(state, 'The year is over, so nobody new can join.');
+        const taken = s.children.map((c) => c.codename);
+        const name = SPARE_CODENAMES.find((n) => !taken.includes(n));
+        if (!name) return refuse(state, 'No spare Codenames left in this prototype.');
+        s.children.push(newChild(name, 'steady', s.session));
+        s.lastChanged = [name];
+        s.note = `${name} joins the club and will be there from Session ${s.session + 1} (${PLAN[s.session].name}).`;
+        return s;
+      }
+
+      case 'run': {
+        if (s.session >= PLAN.length) return refuse(state, `The year is over: all ${PLAN.length} Sessions have run.`);
+        const startCh = PLAN[s.session].chapter;
+        const first = s.session + 1;
+        let count = action.until === 'next' ? 1
+          : action.until === 'year' ? PLAN.length - s.session
+          : action.until === 'chapter' ? PLAN.filter((p) => p.chapter === startCh && p.number > s.session).length
+          : action.until;
+        count = Math.min(count, PLAN.length - s.session);
+        for (let i = 0; i < count; i++) {
+          for (const name of action.away || []) {
+            const c = s.children.find((x) => x.codename === name);
+            if (c && !c.left) c.away = true;
+          }
+          s.events.push(...runOne(s));
+        }
+        s.note = count === 1 ? `Ran Session ${first}.` : `Ran Sessions ${first} to ${s.session}.`;
+        if (!s.events.length) s.events.push('Nothing changed on the wall chart.');
+        return s;
+      }
+    }
+    return refuse(state, `Unknown action ${action.type}`);
+  }
+
+  return { TERMS, CHAPTERS, RANKS, LINES, PACES, PLAN, initialState, reduce };
+})();
+
+// ---------------------------------------------------------------------------
+// The page: a thin shell that renders the state and sends actions.
+// ---------------------------------------------------------------------------
+let state = Year.initialState();
+const $ = (id) => document.getElementById(id);
+
+function act(action) {
+  state = Year.reduce(state, action);
+  render();
+}
+
+function render() {
+  const note = $('note');
+  note.className = 'note' + (state.refused ? ' refused' : '');
+  note.innerHTML = `<b>${state.note}</b>` + (state.events.length ? `<ul>${state.events.map((e) => `<li>${e}</li>`).join('')}</ul>` : '');
+
+  const next = Year.PLAN[state.session];
+  $('where').innerHTML = (next
+    ? `Next: <b>Session ${next.number}</b>, ${next.name} (${Year.TERMS[next.term].name}).`
+    : '<b>The year is over.</b>') +
+    ` Rank rule: <b>${state.rule === 'count' ? 'Count Missions' : 'Step up at Boss Missions'}</b>.`;
+  $('ruleCount').className = state.rule === 'count' ? 'on' : '';
+  $('ruleGates').className = state.rule === 'gates' ? 'on' : '';
+
+  // Year grid: one column per Session, one row per child
+  const P = Year.PLAN;
+  const chStart = (p) => p.number > 1 && (P[p.number - 2].chapter !== p.chapter || P[p.number - 2].term !== p.term);
+  let html = '<table><tr><th></th>' + Year.TERMS.map((t) => `<th class="ch muted" colspan="${t.sessions}">${t.name}</th>`).join('') + '</tr>';
+  html += '<tr><th></th>' + Year.CHAPTERS.map((ch) => `<th class="ch" colspan="${ch.sessions}">${ch.name}</th>`).join('') + '</tr>';
+  html += '<tr><th></th>' + P.map((p) =>
+    `<th class="kind-${p.kind}${p.number - 1 === state.session ? ' next' : ''}${chStart(p) ? ' chstart' : ''}" title="${p.name}">` +
+    `${p.kind === 'recruitment' ? 'R' : p.kind === 'boss' ? 'B' : p.number}</th>`).join('') + '</tr>';
+  for (const c of state.children) {
+    html += `<tr><td class="who">${c.codename} <span class="muted">(${c.pace})</span></td>`;
+    html += P.map((p, i) => {
+      const h = c.history[i];
+      const edge = chStart(p) ? ' chstart' : '';
+      if (!h) return `<td class="${edge.trim()}"></td>`;
+      if (h.mark === 'left') return `<td class="left${edge}">✕</td>`;
+      if (h.mark === 'notyet') return `<td class="${edge.trim()}"></td>`;
+      if (h.mark === 'away') return `<td class="away${edge}">–</td>`;
+      const r = Year.RANKS.indexOf(h.rank);
+      return `<td class="cell r${r}${edge}" title="${h.rank}">${h.rank[0]}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('yearGrid').innerHTML = html + '</table>';
+
+  // Children cards
+  $('cards').innerHTML = state.children.map((c) => {
+    const nr = c.rank && Year.RANKS[Year.RANKS.indexOf(c.rank) + 1];
+    return `<div class="card${state.lastChanged.includes(c.codename) ? ' new' : ''}${c.left ? ' gone' : ''}">` +
+      `<div class="name">Agent ${c.codename}${c.left ? ' (left)' : ''}</div>` +
+      `<div class="rank">${c.rank || '<span class="muted">No Rank yet</span>'}</div>` +
+      `<div>${c.missions} Missions · at ${c.attended} of ${state.session} Sessions · ${c.bosses} Boss Missions</div>` +
+      `<div class="muted">${nr ? `${nr} needs ${Year.LINES[nr]}` : c.rank === 'Marshal' ? 'Top Rank reached' : ''}</div>` +
+      (c.left ? '' :
+        Object.keys(Year.PACES).map((p) => `<button class="small${c.pace === p ? ' on' : ''}" data-pace="${p}" data-who="${c.codename}">${p}</button>`).join('') +
+        `<br><button class="small${c.away ? ' on' : ''}" data-away="${c.codename}">${c.away ? 'Away next Session' : 'Keep away next Session'}</button>` +
+        `<button class="small" data-leave="${c.codename}">Leaves the club</button>`) +
+      '</div>';
+  }).join('');
+  document.querySelectorAll('[data-pace]').forEach((b) => (b.onclick = () => act({ type: 'setPace', codename: b.dataset.who, pace: b.dataset.pace })));
+  document.querySelectorAll('[data-away]').forEach((b) => (b.onclick = () => act({ type: 'toggleAway', codename: b.dataset.away })));
+  document.querySelectorAll('[data-leave]').forEach((b) => (b.onclick = () => act({ type: 'leave', codename: b.dataset.leave })));
+
+  renderSteps();
+}
+
+function renderPlan() {
+  const rows = Year.CHAPTERS.map((ch, c) => {
+    const ps = Year.PLAN.filter((p) => p.chapter === c);
+    const missionSessions = ps.filter((p) => p.kind === 'mission').length;
+    const when = `Sessions ${ps[0].number}–${ps[ps.length - 1].number}` + (ps[0].term !== ps[ps.length - 1].term ? ', over Easter' : '');
+    return `<tr><td>${when}</td><td><b>${ch.name}</b></td><td>${ch.sessions} Sessions: ${missionSessions} of Missions` +
+      `${c === 0 ? ', Recruitment' : ''}, then a Boss Mission</td></tr>`;
+  }).join('');
+  const lines = Object.entries(Year.LINES).map(([r, n]) => `${r} ${n}`).join(', ');
+  const paces = Object.entries(Year.PACES).map(([p, n]) => `${p} ${n}`).join(', ');
+  $('planTable').innerHTML = rows +
+    `<tr><td colspan="2">Rank lines</td><td>${lines} Missions</td></tr>` +
+    `<tr><td colspan="2">Missions a Session</td><td>${paces}</td></tr>`;
+}
+
+document.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => act(JSON.parse(b.dataset.act))));
+
+// ---------------------------------------------------------------------------
+// Walkthroughs: each tab resets, then its steps run in order.
+// ---------------------------------------------------------------------------
+const gates = ['Pick “Step up at Boss Missions”', { type: 'setRule', rule: 'gates' }];
+const ch1 = ['Run Codes & Ciphers (Jan–Feb)', { type: 'run', until: 'chapter' }];
+const ch2 = ['Run Defend Yourself (Mar–Apr)', { type: 'run', until: 'chapter' }];
+const ch3 = ['Run Build (May–Jul)', { type: 'run', until: 'chapter' }];
+const scenarios = [
+  { name: 'Count Missions',
+    text: 'Ranks go up the moment a child’s Mission total passes the line. Watch when Pixel (fast) reaches Marshal and how long they then have with nothing left to aim for, and where Comet (slow) ends up in July.',
+    steps: [ch1, ch2, ch3] },
+  { name: 'Step up at Boss Missions',
+    text: 'Same four children, but Ranks only change at the three Chapter-end Boss Missions. Watch Pixel, Falcon and Badger move up together and reach Marshal at the last Boss Mission in July. Comet stays Deputy from February until the last Boss Mission.',
+    steps: [gates, ch1, ch2, ch3] },
+  { name: 'Off ill',
+    text: 'Step up at Boss Missions. Comet (slow) is off ill for the first 5 Sessions of Defend Yourself. Watch whether Comet ever catches up.',
+    steps: [gates, ch1, ['Comet is off ill for 5 Sessions', { type: 'run', until: 5, away: ['Comet'] }], ['Run the rest of Defend Yourself', { type: 'run', until: 'chapter' }], ch3] },
+  { name: 'Joins after Easter',
+    text: 'Step up at Boss Missions. Spur joins at the start of the Summer term, having missed Recruitment, all of Codes & Ciphers and half of Defend Yourself. Watch how they sign the Hacker’s Code, and how far they get by July.',
+    steps: [gates, ['Run the Spring term', { type: 'run', until: 10 }], ['Spur joins', { type: 'addChild' }], ['Run the rest of Defend Yourself', { type: 'run', until: 'chapter' }], ch3] },
+  { name: 'Away for a Boss Mission',
+    text: 'Step up at Boss Missions. Falcon is away for the Codes & Ciphers Boss Mission. In this prototype they still step up, because the Leader updates the wall chart. Is that right, or should they have to be there?',
+    steps: [gates, ['Run the first 6 Sessions', { type: 'run', until: 6 }], ['Falcon is away for the Boss Mission', { type: 'run', until: 1, away: ['Falcon'] }]] },
+  { name: 'Not allowed',
+    text: 'Things that should be refused: changing the Rank rule mid-year, running past the end of the year, joining after the year is over, and leaving twice.',
+    steps: [['Run the first Session', { type: 'run', until: 'next' }], ['Switch to “Step up at Boss Missions”', { type: 'setRule', rule: 'gates' }],
+      ['Run to the end of the year', { type: 'run', until: 'year' }], ['Run one more Session', { type: 'run', until: 'next' }],
+      ['A new child tries to join', { type: 'addChild' }], ['Start over', { type: 'reset' }],
+      ['Badger leaves', { type: 'leave', codename: 'Badger' }], ['Badger leaves again', { type: 'leave', codename: 'Badger' }]] },
+];
+
+let current = 0;
+let nextStep = 0;
+
+function chooseScenario(i) {
+  current = i;
+  nextStep = 0;
+  state = Year.initialState();
+  $('tabs').innerHTML = scenarios.map((sc, j) => `<button class="${j === i ? 'active' : ''}" data-tab="${j}">${sc.name}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => chooseScenario(Number(b.dataset.tab))));
+  $('scenarioText').textContent = scenarios[i].text;
+  render();
+}
+
+function renderSteps() {
+  $('steps').innerHTML = scenarios[current].steps.map(([label], j) =>
+    `<li class="${j < nextStep ? 'done' : ''}"><button data-step="${j}" ${j === nextStep ? '' : 'disabled'}>${label}</button></li>`).join('');
+  document.querySelectorAll('[data-step]').forEach((b) => (b.onclick = () => {
+    const j = Number(b.dataset.step);
+    nextStep = j + 1;
+    act(scenarios[current].steps[j][1]);
+  }));
+}
+
+renderPlan();
+chooseScenario(0);
+</script>
+</body>
+</html>

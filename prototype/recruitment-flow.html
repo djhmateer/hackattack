@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE: Recruitment game flow</title>
+<style>
+  :root { --accent: #b5542c; --ink: #222; --muted: #777; --line: #e4e0da; --bad: #c0392b; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; color: var(--ink); background: #faf8f5; margin: 0; padding: 2rem; line-height: 1.45; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 0.3rem; font-size: 1.7rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 3px; vertical-align: middle; }
+  .intro { color: #444; max-width: 70ch; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem 1.4rem; margin: 1.2rem 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid section { margin: 0; }
+  .note { border-left: 4px solid var(--accent); padding: 0.5rem 0.9rem; background: #fdf3ee; font-weight: 500; }
+  .note.refused { border-color: var(--bad); background: #fbeeee; }
+  .phase { font-size: 1.3rem; font-weight: 600; }
+  .slots { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
+  .slot { width: 3rem; height: 3.4rem; border: 2px solid var(--ink); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; }
+  .slot.hint { border-color: var(--accent); color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .uncovered { color: var(--bad); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; }
+  .card .name { font-size: 0.85rem; color: var(--muted); }
+  .card .letters { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.2em; min-height: 2.2rem; }
+  .card.new { border-color: var(--accent); }
+  button { font: inherit; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 5px; padding: 0.35rem 0.8rem; cursor: pointer; margin: 0.2rem 0.3rem 0.2rem 0; }
+  button:hover { background: #fdf3ee; }
+  button.small { font-size: 0.8rem; padding: 0.1rem 0.5rem; }
+  button:disabled { border-color: var(--line); color: #bbb; background: #fff; cursor: default; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; border-bottom: 1px solid var(--line); margin-bottom: 0.9rem; }
+  .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); margin: 0; }
+  .tabs button.active { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+  ol.steps { padding-left: 1.3rem; }
+  ol.steps li { margin: 0.3rem 0; }
+  ol.steps li.done { color: var(--muted); }
+  ol.steps li.done button { opacity: 0.5; }
+  input { font: inherit; padding: 0.3rem 0.5rem; width: 9rem; text-transform: uppercase; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Recruitment: game flow <span class="tag">PROTOTYPE, throwaway</span></h1>
+<p class="intro">
+  <b>The question:</b> Recruitment is the first Boss Mission. Every child joins on their Controller with a Codename and is
+  dealt letters of a secret code. The room has to talk to each other to work out the order, then enter it on the Big Screen.
+  With a whole room (up to 30 children) and a short code, <b>does the way letters are dealt keep every child needed and every
+  letter held</b>, even when children join late or drop out? And what should happen when the room guesses wrong?
+  <br><br>
+  <b>Rules in this prototype:</b> letters are dealt round-robin, so a big room shares letters and a small room holds several
+  each. A late joiner gets the letter held by the fewest children. When a child leaves, any letter only they held passes to
+  the child holding the fewest. The Big Screen only offers the dealt letters as tiles, so every guess is an arrangement of
+  them. After 3 wrong guesses the Big Screen reveals one letter's place per wrong guess.
+  <br><br>
+  <b>Watch for:</b> whether a 3-letter code is too easy (only 6 orders to try), and whether anyone ends up holding nothing useful.
+</p>
+
+<div id="note" class="note"></div>
+
+<div class="grid">
+  <section>
+    <h2>Big Screen</h2>
+    <div class="phase" id="phase"></div>
+    <div class="slots" id="slots"></div>
+    <div id="guesses" class="muted"></div>
+  </section>
+  <section>
+    <h2>Who holds each letter</h2>
+    <table><thead><tr><th>Place</th><th>Letter</th><th>Held by</th></tr></thead><tbody id="coverage"></tbody></table>
+  </section>
+</div>
+
+<section>
+  <h2>Controllers (<span id="count"></span>)</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <h2>Free play</h2>
+  <div>
+    <button data-act='{"type":"join"}'>A recruit joins</button>
+    <button data-act='{"type":"joinMany","count":5}'>5 recruits join</button>
+    <span class="muted">Leader sets the code:</span>
+    <button data-act='{"type":"setCode","code":"HAT"}'>HAT</button>
+    <button data-act='{"type":"setCode","code":"CODE"}'>CODE</button>
+    <button data-act='{"type":"setCode","code":"BOSS"}'>BOSS</button>
+    <button data-act='{"type":"setCode","code":"OUTLAW"}'>OUTLAW</button>
+  </div>
+  <div>
+    <button data-act='{"type":"start"}'>Start the Mission</button>
+    <input id="guessInput" placeholder="e.g. TAH">
+    <button id="guessBtn">Enter on Big Screen</button>
+    <button id="rightBtn">Enter the right code</button>
+    <button id="wrongBtn">Enter a wrong order</button>
+    <button data-act='{"type":"reset"}'>Start over</button>
+  </div>
+  <p class="muted">Each Controller card has its own Leave button.</p>
+</section>
+
+<section>
+  <h2>Walkthroughs</h2>
+  <div class="tabs" id="tabs"></div>
+  <p id="scenarioText"></p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// The logic: a pure module. No DOM in here, so it can lift into the real game.
+// reduce(state, action) returns a new state; state.note says what happened.
+// Letters are stored as places in the code (0, 1, 2...) so repeated letters, as in BOSS, stay distinct.
+// ---------------------------------------------------------------------------
+const Recruitment = (() => {
+  const CODENAMES = ['Falcon', 'Pixel', 'Comet', 'Badger', 'Lasso', 'Ranger', 'Spur', 'Cactus', 'Mustang', 'Coyote',
+    'Raven', 'Bolt', 'Ember', 'Frost', 'Echo', 'Nova', 'Atlas', 'Orbit', 'Fox', 'Hawk',
+    'Wolf', 'Bison', 'Canyon', 'Mesa', 'Dusty', 'Rodeo', 'Prairie', 'Lynx', 'Otter', 'Sparrow'];
+  const WRONG_BEFORE_HINTS = 3;
+
+  function initialState() {
+    return { phase: 'lobby', code: 'HAT', children: [], guesses: [], hints: [], note: 'Waiting for recruits to join.', refused: false, lastChanged: [] };
+  }
+
+  const holdersOf = (s, place) => s.children.filter((c) => c.places.includes(place));
+
+  // the place in the code held by the fewest children (earliest place wins a tie)
+  function leastHeldPlace(s) {
+    let best = 0;
+    for (let p = 1; p < s.code.length; p++) if (holdersOf(s, p).length < holdersOf(s, best).length) best = p;
+    return best;
+  }
+
+  // the child holding the fewest letters (earliest joiner wins a tie)
+  function childWithFewest(s) {
+    return s.children.reduce((best, c) => (c.places.length < best.places.length ? c : best), s.children[0]);
+  }
+
+  const refuse = (s, why) => ({ ...s, note: why, refused: true, lastChanged: [] });
+  const sortedLetters = (w) => [...w].sort().join('');
+
+  function reduce(state, action) {
+    const s = structuredClone(state);
+    s.refused = false;
+    s.lastChanged = [];
+
+    switch (action.type) {
+      case 'reset':
+        return initialState();
+
+      case 'join': {
+        if (s.phase === 'won') return refuse(state, 'The safe is already cracked, so nobody new can join.');
+        const taken = s.children.map((c) => c.codename);
+        const free = CODENAMES.filter((n) => !taken.includes(n));
+        if (free.length === 0) return refuse(state, `All ${CODENAMES.length} Codenames are taken. A 31st child cannot join.`);
+        const child = { codename: free[0], places: [] };
+        s.children.push(child);
+        s.lastChanged = [child.codename];
+        if (s.phase === 'playing') {
+          const p = leastHeldPlace(s);
+          child.places.push(p);
+          s.note = `Agent ${child.codename} joined late and was given ${s.code[p]}, the letter held by the fewest children.`;
+        } else {
+          s.note = `Agent ${child.codename} joined.`;
+        }
+        return s;
+      }
+
+      case 'joinMany': {
+        let next = state;
+        for (let i = 0; i < action.count; i++) next = reduce(next, { type: 'join' });
+        return { ...next, note: `${action.count} recruits joined (now ${next.children.length}).`, lastChanged: [] };
+      }
+
+      case 'leave': {
+        const leaving = s.children.find((c) => c.codename === action.codename);
+        if (!leaving) return refuse(state, `There is no Agent ${action.codename} here.`);
+        s.children = s.children.filter((c) => c !== leaving);
+        if (s.phase !== 'playing') {
+          s.note = `Agent ${leaving.codename} left.`;
+          return s;
+        }
+        const passed = [];
+        for (const p of leaving.places) {
+          if (holdersOf(s, p).length > 0 || s.children.length === 0) continue;
+          const to = childWithFewest(s);
+          to.places.push(p);
+          passed.push(`${s.code[p]} to Agent ${to.codename}`);
+          s.lastChanged.push(to.codename);
+        }
+        s.note = `Agent ${leaving.codename} dropped out. ` +
+          (passed.length ? `Their only copy passed on: ${passed.join(', ')}.`
+            : s.children.length === 0 ? 'Nobody is left, so their letters are held by no one until someone joins.'
+            : 'Others still hold their letters, so nothing moved.');
+        return s;
+      }
+
+      case 'setCode': {
+        if (s.phase !== 'lobby') return refuse(state, 'The code can only be changed before the Mission starts.');
+        s.code = action.code;
+        s.note = `The Leader set the code to ${action.code} (${action.code.length} letters).`;
+        return s;
+      }
+
+      case 'start': {
+        if (s.phase !== 'lobby') return refuse(state, 'The Mission has already started.');
+        if (s.children.length === 0) return refuse(state, 'Nobody has joined yet, so there is no one to give letters to.');
+        // round-robin: a big room shares letters, a small room holds several each
+        const n = s.children.length;
+        const len = s.code.length;
+        for (let j = 0; j < Math.max(n, len); j++) s.children[j % n].places.push(j % len);
+        s.phase = 'playing';
+        const share = n % len === 0 ? `${n / len}` : `${Math.floor(n / len)} or ${Math.ceil(n / len)}`;
+        s.note = n >= len
+          ? `Letters dealt: each child holds one letter, and each letter is shared by ${share} ${share === '1' ? 'child' : 'children'}.`
+          : `Letters dealt: only ${n} children for ${len} letters, so some hold more than one.`;
+        return s;
+      }
+
+      case 'guess': {
+        if (s.phase !== 'playing') return refuse(state, 'Codes can only be entered while the Mission is running.');
+        const guess = action.guess.toUpperCase();
+        if (sortedLetters(guess) !== sortedLetters(s.code)) {
+          return refuse(state, `${guess} doesn't use the dealt letters. The Big Screen's tiles only allow an arrangement of them, so this can't happen there.`);
+        }
+        s.guesses.push(guess);
+        if (guess === s.code) {
+          s.phase = 'won';
+          s.note = `${guess} is right! The safe opens. Fireworks, then everyone signs the Hacker's Code.`;
+          return s;
+        }
+        const wrong = s.guesses.length;
+        if (wrong >= WRONG_BEFORE_HINTS && s.hints.length < s.code.length - 1) {
+          s.hints.push(s.hints.length);
+          s.note = `${guess} is wrong (${wrong} wrong so far). The Big Screen reveals that ${s.code[s.hints.length - 1]} goes in place ${s.hints.length}.`;
+        } else {
+          s.note = `${guess} is wrong. The Black Hat laughs. ${wrong} wrong so far` +
+            (wrong < WRONG_BEFORE_HINTS ? `; a clue appears after ${WRONG_BEFORE_HINTS}.` : '.');
+        }
+        return s;
+      }
+    }
+    return refuse(state, `Unknown action ${action.type}`);
+  }
+
+  return { initialState, reduce, holdersOf };
+})();
+
+// ---------------------------------------------------------------------------
+// The page: a thin shell that renders the state and sends actions.
+// ---------------------------------------------------------------------------
+let state = Recruitment.initialState();
+const $ = (id) => document.getElementById(id);
+
+function act(action) {
+  state = Recruitment.reduce(state, action);
+  render();
+}
+
+function wrongOrder(code) {
+  // rotate by one; if that happens to equal the code (e.g. a repeated letter), reverse instead
+  const rotated = code.slice(1) + code[0];
+  return rotated !== code ? rotated : [...code].reverse().join('');
+}
+
+function render() {
+  const note = $('note');
+  note.textContent = state.note;
+  note.className = 'note' + (state.refused ? ' refused' : '');
+
+  $('phase').textContent = { lobby: 'Lobby: recruits joining', playing: 'Mission running: crack the safe', won: 'Safe cracked!' }[state.phase];
+  $('slots').innerHTML = [...state.code].map((ch, i) =>
+    state.phase === 'won' ? `<div class="slot">${ch}</div>`
+      : state.hints.includes(i) ? `<div class="slot hint">${ch}</div>` : '<div class="slot"></div>').join('');
+  $('guesses').textContent = state.guesses.length ? 'Guesses so far: ' + state.guesses.join(', ') : 'No guesses yet.';
+
+  $('coverage').innerHTML = state.phase === 'lobby'
+    ? `<tr><td colspan="3" class="muted">Letters are dealt when the Mission starts. Code: ${state.code}</td></tr>`
+    : [...state.code].map((ch, p) => {
+        const names = Recruitment.holdersOf(state, p).map((c) => c.codename);
+        return `<tr><td>${p + 1}</td><td><b>${ch}</b></td><td class="${names.length ? '' : 'uncovered'}">` +
+          (names.length ? `${names.length}: ${names.join(', ')}` : 'Nobody! The room is stuck.') + '</td></tr>';
+      }).join('');
+
+  $('count').textContent = `${state.children.length} joined`;
+  $('cards').innerHTML = state.children.map((c) =>
+    `<div class="card${state.lastChanged.includes(c.codename) ? ' new' : ''}">` +
+    `<div class="name">Agent ${c.codename}</div>` +
+    `<div class="letters">${c.places.map((p) => state.code[p]).join(' ') || '<span class="muted">—</span>'}</div>` +
+    `<button class="small" data-leave="${c.codename}">Leave</button></div>`).join('') ||
+    '<p class="muted">No one has joined yet.</p>';
+  document.querySelectorAll('[data-leave]').forEach((b) => (b.onclick = () => act({ type: 'leave', codename: b.dataset.leave })));
+
+  renderSteps();
+}
+
+document.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => act(JSON.parse(b.dataset.act))));
+$('guessBtn').onclick = () => act({ type: 'guess', guess: $('guessInput').value.trim() });
+$('rightBtn').onclick = () => act({ type: 'guess', guess: state.code });
+$('wrongBtn').onclick = () => act({ type: 'guess', guess: wrongOrder(state.code) });
+
+// ---------------------------------------------------------------------------
+// Walkthroughs: each tab resets, then its steps run in order.
+// ---------------------------------------------------------------------------
+const join = { type: 'join' };
+const scenarios = [
+  { name: 'Happy path',
+    text: 'Six children join, the code is HAT. Two children hold each letter. The room tries one wrong order, then gets it.',
+    steps: [['6 recruits join', { type: 'joinMany', count: 6 }], ['Leader sets the code to HAT', { type: 'setCode', code: 'HAT' }],
+      ['Start the Mission', { type: 'start' }], ['Room enters THA', { type: 'guess', guess: 'THA' }], ['Room enters HAT', { type: 'guess', guess: 'HAT' }]] },
+  { name: 'Whole room',
+    text: '25 children and the 4-letter code CODE. Watch how many children share each letter (7, 6, 6, 6). Is each child still needed when six others hold the same letter?',
+    steps: [['25 recruits join', { type: 'joinMany', count: 25 }], ['Leader sets the code to CODE', { type: 'setCode', code: 'CODE' }], ['Start the Mission', { type: 'start' }]] },
+  { name: 'Tiny room',
+    text: 'Only two children turn up, and the code is OUTLAW (6 letters). Each child gets three letters.',
+    steps: [['Agent Falcon joins', join], ['Agent Pixel joins', join], ['Leader sets the code to OUTLAW', { type: 'setCode', code: 'OUTLAW' }], ['Start the Mission', { type: 'start' }]] },
+  { name: 'Only H drops out',
+    text: 'Three children, code HAT, so each letter has exactly one holder. Falcon, the only child with H, drops out. Watch H pass to someone else so the room isn’t stuck.',
+    steps: [['3 recruits join', { type: 'joinMany', count: 3 }], ['Start the Mission (code HAT)', { type: 'start' }], ['Agent Falcon drops out', { type: 'leave', codename: 'Falcon' }]] },
+  { name: 'Late joiners',
+    text: 'Four children start with HAT, so H has two holders and A and T have one each. Two latecomers arrive and get the least-held letters.',
+    steps: [['4 recruits join', { type: 'joinMany', count: 4 }], ['Start the Mission (code HAT)', { type: 'start' }], ['A latecomer joins', join], ['Another latecomer joins', join]] },
+  { name: 'Room is stuck',
+    text: 'The room keeps guessing wrong with BOSS (two S’s). From the third wrong guess, the Big Screen reveals one letter’s place per wrong guess.',
+    steps: [['4 recruits join', { type: 'joinMany', count: 4 }], ['Leader sets the code to BOSS', { type: 'setCode', code: 'BOSS' }], ['Start the Mission', { type: 'start' }],
+      ['Room enters SOBS', { type: 'guess', guess: 'SOBS' }], ['Room enters SBOS', { type: 'guess', guess: 'SBOS' }], ['Room enters OSSB', { type: 'guess', guess: 'OSSB' }],
+      ['Room enters BSOS', { type: 'guess', guess: 'BSOS' }], ['Room enters BOSS', { type: 'guess', guess: 'BOSS' }]] },
+  { name: 'Not allowed',
+    text: 'Things that should be refused: starting with nobody, entering a code in the lobby, changing the code mid-Mission, joining after the safe opens, and a 31st child.',
+    steps: [['Start with nobody', { type: 'start' }], ['Enter a code in the lobby', { type: 'guess', guess: 'HAT' }],
+      ['2 recruits join', { type: 'joinMany', count: 2 }], ['Start the Mission', { type: 'start' }], ['Change the code to CODE', { type: 'setCode', code: 'CODE' }],
+      ['Enter HAT', { type: 'guess', guess: 'HAT' }], ['A child tries to join now', join],
+      ['Start over', { type: 'reset' }], ['30 recruits join', { type: 'joinMany', count: 30 }], ['A 31st child tries to join', join]] },
+];
+
+let current = 0;
+let nextStep = 0;
+
+function chooseScenario(i) {
+  current = i;
+  nextStep = 0;
+  state = Recruitment.initialState();
+  $('tabs').innerHTML = scenarios.map((sc, j) => `<button class="${j === i ? 'active' : ''}" data-tab="${j}">${sc.name}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => chooseScenario(Number(b.dataset.tab))));
+  $('scenarioText').textContent = scenarios[i].text;
+  render();
+}
+
+function renderSteps() {
+  $('steps').innerHTML = scenarios[current].steps.map(([label], j) =>
+    `<li class="${j < nextStep ? 'done' : ''}"><button data-step="${j}" ${j === nextStep ? '' : 'disabled'}>${label}</button></li>`).join('');
+  document.querySelectorAll('[data-step]').forEach((b) => (b.onclick = () => {
+    const j = Number(b.dataset.step);
+    nextStep = j + 1;
+    act(scenarios[current].steps[j][1]);
+  }));
+}
+
+chooseScenario(0);
+</script>
+</body>
+</html>
