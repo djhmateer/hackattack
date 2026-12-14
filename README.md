@@ -12,7 +12,7 @@ The words used here (Mission, Session, Leaders' Log, Rank…) are defined, with 
 - Three Boss Missions on the Big Screen: Recruitment in Session 1, and one at the end of each Term.
 - Progress is kept on paper. The Leaders' Log holds real names and ticks. The Wall chart shows Codenames and Ranks only.
 - Ranks: Deputy at 3 Missions, Sheriff at 8, Marshal at 15 plus a hard Mission from each Term. See [docs/adr/0001-rank-rule.md](docs/adr/0001-rank-rule.md).
-- The school wifi test has been run (see `old/nettest/`).
+- Boss Missions use websockets: they worked fast on the school wifi test. See [docs/adr/0002-websockets-for-boss-missions.md](docs/adr/0002-websockets-for-boss-missions.md).
 
 **Ready to print**
 - Mission cards: 10 Basic Training and 15 Codes & Ciphers.
@@ -21,7 +21,6 @@ The words used here (Mission, Session, Leaders' Log, Rank…) are defined, with 
 - The Rattlesnake Rex Wanted poster.
 
 **Still to do**
-- [ ] Record the wifi test result (SSE, websockets or neither) as an ADR. It decides how the Boss Missions get built.
 - [ ] Build the Recruitment Boss Mission for real (the game flow is in `prototype/recruitment-flow.html`).
 - [ ] Rex's trick of the week: about 10 for the spring term.
 - [ ] A printable Leaders' Log and Wall chart.
